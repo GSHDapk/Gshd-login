@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>GSHD Giriş ve Profil</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif;-webkit-tap-highlight-color:transparent}
+body{min-height:100vh;background:radial-gradient(circle at top left,#ff000050,transparent 28%),radial-gradient(circle at top right,#ffd00045,transparent 28%),radial-gradient(circle at bottom,#8b000050,transparent 35%),#050505;color:white;overflow-x:hidden}
+.screen{display:none;min-height:100vh;padding:18px}.active{display:block}.app{max-width:480px;margin:auto}
+.header{text-align:center;padding:24px 16px;margin-bottom:14px;border-radius:28px;background:linear-gradient(135deg,#760000,#111,#c49b00);border:1px solid #ffd00077;box-shadow:0 0 35px #ff000044}
+.logo{font-size:48px;margin-bottom:8px}.header h1{color:#ffd000;font-size:28px}.header p{color:#eee;font-size:14px;margin-top:7px}
+.card{background:rgba(0,0,0,.74);border:1px solid #ffd00050;border-radius:24px;padding:18px;margin:14px 0;box-shadow:0 0 28px #000}
+h2{color:#ffd000;margin-bottom:12px}
+input{width:100%;padding:15px;border-radius:15px;border:1px solid #333;background:#111;color:white;font-size:16px;outline:none;margin-top:9px}
+button{width:100%;padding:15px;border:0;border-radius:16px;background:linear-gradient(135deg,#b00000,#ffd000);color:#000;font-weight:900;font-size:15px;margin-top:10px;cursor:pointer}
+button:active{transform:scale(.98)}.ghost{background:#151515;color:#ffd000;border:1px solid #ffd00055}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}.tab{background:#111;color:white;border:1px solid #333}.tab.on{background:linear-gradient(135deg,#b00000,#ffd000);color:#000}
+.avatarGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:10px}.avatar{background:#111;border:1px solid #ffffff22;border-radius:18px;padding:14px;font-size:30px;text-align:center;cursor:pointer}.avatar.selected{border-color:#ffd000;box-shadow:0 0 18px #ffd00066;background:#261600}
+.profileTop{display:flex;align-items:center;gap:14px}.bigAvatar{width:72px;height:72px;border-radius:22px;background:#121212;border:1px solid #ffd00077;display:grid;place-items:center;font-size:42px}
+.name{font-size:24px;color:#ffd000;font-weight:900}.email{font-size:13px;color:#ccc;margin-top:5px;word-break:break-all}.badge{display:inline-block;margin-top:8px;padding:7px 12px;border-radius:20px;background:#250000;border:1px solid #ffd00066;color:#ffd000}
+.notice{padding:12px;border-radius:15px;background:#221700;border:1px solid #ffd00055;color:#eee;font-size:13px;margin-top:10px}.hidden{display:none}
+</style>
+</head>
+<body>
+
+<section id="authScreen" class="screen active">
+<div class="app">
+<div class="header"><div class="logo">🦁</div><h1>GSHD</h1><p>Kayıt ol, giriş yap veya misafir olarak devam et.</p></div>
+<div class="card">
+<div class="tabs">
+<button id="loginTab" class="tab on" onclick="showForm('login')">Giriş Yap</button>
+<button id="registerTab" class="tab" onclick="showForm('register')">Kayıt Ol</button>
+</div>
+<div id="loginForm">
+<h2>🔐 Giriş Yap</h2>
+<input id="loginEmail" type="email" placeholder="E-posta">
+<input id="loginPass" type="password" placeholder="Şifre">
+<button onclick="login()">Giriş Yap</button>
+<button class="ghost" onclick="resetPassword()">Şifremi Unuttum</button>
+</div>
+<div id="registerForm" class="hidden">
+<h2>📝 Kayıt Ol</h2>
+<input id="regUsername" placeholder="Kullanıcı adı">
+<input id="regEmail" type="email" placeholder="E-posta">
+<input id="regPass" type="password" placeholder="Şifre">
+<h2 style="margin-top:14px">🎭 Avatar Seç</h2>
+<div class="avatarGrid" id="avatarGrid"></div>
+<button onclick="register()">Kayıt Ol</button>
+</div>
+<div class="notice" id="authInfo">GitHub Pages için Firebase Authentication Authorized domains kısmında github.io ekli olmalı.</div>
+</div>
+<div class="card">
+<h2>👤 Misafir Girişi</h2>
+<input id="guestName" placeholder="Misafir nick yaz">
+<button onclick="guestLogin()">Misafir Olarak Devam Et</button>
+<div class="notice">Misafir modunda hesap Firebase Auth'a kaydolmaz.</div>
+</div>
+</div>
+</section>
+
+<section id="profileScreen" class="screen">
+<div class="app">
+<div class="header"><h1>👤 Profilim</h1><p>GSHD kullanıcı profili</p></div>
+<div class="card">
+<div class="profileTop">
+<div class="bigAvatar" id="profileAvatar">🦁</div>
+<div><div class="name" id="profileName">...</div><div class="email" id="profileEmail">...</div><span class="badge" id="profileType">Üye</span></div>
+</div>
+<div class="notice" id="profileInfo">Profil hazır.</div>
+<button onclick="goReward()">🏆 Ödül Merkezine Git</button>
+<button onclick="goContent()">📺 GSHD İçeriklerine Git</button>
+<button class="ghost" onclick="editProfile()">✏️ Profili Düzenle</button>
+<button class="ghost" onclick="logout()">🚪 Çıkış Yap</button>
+</div>
+<div id="editBox" class="card hidden">
+<h2>✏️ Profili Düzenle</h2>
+<input id="editUsername" placeholder="Yeni kullanıcı adı">
+<h2 style="margin-top:14px">Avatar</h2>
+<div class="avatarGrid" id="editAvatarGrid"></div>
+<button onclick="saveProfile()">Kaydet</button>
+</div>
+</div>
+</section>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/11.9.1/firebase-app.js";
+import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, sendPasswordResetEmail, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/11.9.1/firebase-auth.js";
+import { getFirestore, doc, getDoc, setDoc, updateDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.9.1/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyC59qq7JGlnih47iWIxKm8csYnoE2mSFo8",
+  authDomain: "gshd-d7843.firebaseapp.com",
+  projectId: "gshd-d7843",
+  storageBucket: "gshd-d7843.firebasestorage.app",
+  messagingSenderId: "458559276692",
+  appId: "1:458559276692:web:130b059363f6408bf65681",
+  measurementId: "G-PM72FD6KPP"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+const REWARD_PAGE = "gshd_odul_merkezi.html";
+const CONTENT_PAGE = "index.html";
+const avatars = ["🦁","⭐","🏟️","🔥","❤️💛","⚽","👑","🧣"];
+let selectedAvatar = avatars[0];
+let editSelectedAvatar = avatars[0];
+let currentProfile = null;
+
+function showScreen(id){
+  document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
+  document.getElementById(id).classList.add("active");
+}
+
+window.showForm = function(type){
+  document.getElementById("loginForm").classList.toggle("hidden", type !== "login");
+  document.getElementById("registerForm").classList.toggle("hidden", type !== "register");
+  document.getElementById("loginTab").classList.toggle("on", type === "login");
+  document.getElementById("registerTab").classList.toggle("on", type === "register");
+}
+
+function renderAvatarGrid(boxId, edit=false){
+  const box = document.getElementById(boxId);
+  box.innerHTML = "";
+  avatars.forEach(a=>{
+    const div = document.createElement("div");
+    div.className = "avatar " + ((edit ? editSelectedAvatar : selectedAvatar) === a ? "selected":"");
+    div.innerText = a;
+    div.onclick = ()=>{
+      if(edit){ editSelectedAvatar = a; renderAvatarGrid(boxId,true); }
+      else{ selectedAvatar = a; renderAvatarGrid(boxId,false); }
+    };
+    box.appendChild(div);
+  });
+}
+
+function info(text){ document.getElementById("authInfo").innerText = text; }
+
+window.register = async function(){
+  const username = document.getElementById("regUsername").value.trim();
+  const email = document.getElementById("regEmail").value.trim();
+  const pass = document.getElementById("regPass").value.trim();
+  if(username.length < 2) return info("Kullanıcı adı en az 2 karakter olmalı.");
+  if(pass.length < 6) return info("Şifre en az 6 karakter olmalı.");
+  try{
+    const cred = await createUserWithEmailAndPassword(auth,email,pass);
+    await setDoc(doc(db,"profiles",cred.user.uid),{
+      uid:cred.user.uid, username, email, avatar:selectedAvatar, type:"Üye", createdAt:serverTimestamp()
+    });
+    localStorage.setItem("gshdProfileMode","member");
+    info("Kayıt başarılı.");
+  }catch(e){ info("Kayıt hatası: " + e.message); }
+}
+
+window.login = async function(){
+  const email = document.getElementById("loginEmail").value.trim();
+  const pass = document.getElementById("loginPass").value.trim();
+  try{
+    await signInWithEmailAndPassword(auth,email,pass);
+    localStorage.setItem("gshdProfileMode","member");
+    info("Giriş başarılı.");
+  }catch(e){ info("Giriş hatası: " + e.message); }
+}
+
+window.resetPassword = async function(){
+  const email = document.getElementById("loginEmail").value.trim();
+  if(!email) return info("Önce e-posta yaz.");
+  try{
+    await sendPasswordResetEmail(auth,email);
+    info("Şifre sıfırlama maili gönderildi.");
+  }catch(e){ info("Hata: " + e.message); }
+}
+
+window.guestLogin = function(){
+  const name = document.getElementById("guestName").value.trim() || ("Misafir_" + Math.floor(1000+Math.random()*9000));
+  const guest = {uid:"guest",username:name,email:"Misafir hesap",avatar:"🦁",type:"Misafir"};
+  localStorage.setItem("gshdGuestProfile", JSON.stringify(guest));
+  localStorage.setItem("gshdProfileMode","guest");
+  currentProfile = guest;
+  renderProfile();
+  showScreen("profileScreen");
+}
+
+async function loadProfile(uid){
+  const snap = await getDoc(doc(db,"profiles",uid));
+  if(!snap.exists()){ showScreen("authScreen"); return; }
+  currentProfile = snap.data();
+  renderProfile();
+  showScreen("profileScreen");
+}
+
+function renderProfile(){
+  document.getElementById("profileAvatar").innerText = currentProfile.avatar || "🦁";
+  document.getElementById("profileName").innerText = currentProfile.username || "Kullanıcı";
+  document.getElementById("profileEmail").innerText = currentProfile.email || "";
+  document.getElementById("profileType").innerText = currentProfile.type || "Üye";
+  document.getElementById("editUsername").value = currentProfile.username || "";
+  editSelectedAvatar = currentProfile.avatar || "🦁";
+  renderAvatarGrid("editAvatarGrid",true);
+}
+
+window.editProfile = function(){ document.getElementById("editBox").classList.toggle("hidden"); }
+
+window.saveProfile = async function(){
+  const username = document.getElementById("editUsername").value.trim();
+  if(username.length < 2){ document.getElementById("profileInfo").innerText = "Kullanıcı adı en az 2 karakter olmalı."; return; }
+  if(currentProfile.type === "Misafir"){
+    currentProfile.username = username;
+    currentProfile.avatar = editSelectedAvatar;
+    localStorage.setItem("gshdGuestProfile",JSON.stringify(currentProfile));
+  }else{
+    await updateDoc(doc(db,"profiles",currentProfile.uid),{ username, avatar:editSelectedAvatar });
+    currentProfile.username = username;
+    currentProfile.avatar = editSelectedAvatar;
+  }
+  renderProfile();
+  document.getElementById("profileInfo").innerText = "Profil güncellendi.";
+}
+
+window.logout = async function(){
+  if(currentProfile && currentProfile.type === "Misafir"){
+    localStorage.removeItem("gshdGuestProfile");
+    localStorage.removeItem("gshdProfileMode");
+    currentProfile = null;
+    showScreen("authScreen");
+    return;
+  }
+  await signOut(auth);
+  localStorage.removeItem("gshdProfileMode");
+  showScreen("authScreen");
+}
+
+window.goReward = function(){ location.href = REWARD_PAGE; }
+window.goContent = function(){ location.href = CONTENT_PAGE; }
+
+onAuthStateChanged(auth, async user=>{
+  const mode = localStorage.getItem("gshdProfileMode");
+  if(mode === "guest"){
+    const guest = JSON.parse(localStorage.getItem("gshdGuestProfile") || "null");
+    if(guest){ currentProfile = guest; renderProfile(); showScreen("profileScreen"); return; }
+  }
+  if(user) await loadProfile(user.uid);
+  else showScreen("authScreen");
+});
+
+renderAvatarGrid("avatarGrid",false);
+renderAvatarGrid("editAvatarGrid",true);
+</script>
+</body>
+</html>
